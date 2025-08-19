@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Secure Chatbot</title>
+  <!-- Netlify Identity Widget -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --card: #ffffff; --bg: #f6f7fb; }
+    body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--bg); }
+    .wrap { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    .card { width: 100%; max-width: 480px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 20px; }
+    h1 { margin: 0 0 12px; font-size: 22px; }
+    p { margin: 0 0 16px; color: #444; }
+    .row { display: flex; gap: 8px; }
+    button { appearance: none; border: 1px solid #e4e6ef; background: white; padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+    button.primary { border: none; background: #4f46e5; color: white; }
+    #chat { display: none; margin-top: 16px; }
+    iframe { width: 100%; height: 560px; border: 1px solid #e5e7eb; border-radius: 12px; }
+    .hint { font-size: 12px; color: #6b7280; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🔒 Sign in to use the chatbot</h1>
+      <p id="status">You need to sign in with email to access the chat.</p>
+      <div class="row">
+        <button id="login-btn" class="primary">Log in / Sign up</button>
+        <button id="logout-btn" style="display:none;">Log out</button>
+      </div>
+      <div id="chat">
+        <iframe
+          src="https://sunnyisnoob.app.n8n.cloud/webhook/71e36421-3d67-467d-9a02-b065393dd461/chat"
+          referrerpolicy="no-referrer"
+          allow="clipboard-write">
+        </iframe>
+        <div class="hint">You're signed in. Enjoy chatting! ✨</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    netlifyIdentity.init();
+
+    function showAuthedUI(user) {
+      document.getElementById("status").textContent = `Signed in as ${user.email}`;
+      document.getElementById("login-btn").style.display = "none";
+      document.getElementById("logout-btn").style.display = "inline-block";
+      document.getElementById("chat").style.display = "block";
+    }
+
+    function showLoggedOutUI() {
+      document.getElementById("status").textContent = "You need to sign in with email to access the chat.";
+      document.getElementById("login-btn").style.display = "inline-block";
+      document.getElementById("logout-btn").style.display = "none";
+      document.getElementById("chat").style.display = "none";
+    }
+
+    netlifyIdentity.on("init", user => {
+      user ? showAuthedUI(user) : showLoggedOutUI();
+    });
+
+    netlifyIdentity.on("login", user => {
+      showAuthedUI(user);
+      netlifyIdentity.close();
+    });
+
+    netlifyIdentity.on("logout", () => {
+      showLoggedOutUI();
+    });
+
+    document.getElementById("login-btn").onclick = () => netlifyIdentity.open("login");
+    document.getElementById("logout-btn").onclick = () => netlifyIdentity.logout();
+  </script>
+</body>
+</html>
